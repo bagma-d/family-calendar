@@ -22,18 +22,27 @@ export function renderDay(){
     box.innerHTML='<div class="day-empty">Событий нет — нажмите «＋» вверху</div>';
     return;
   }
-  list.forEach(e=>{
+list.forEach(e=>{
     const row=document.createElement('div');
     row.className='devt'+(e.time?'':' allday');
+    // Кнопки видим, только если событие действительно можно менять:
+    // своё — всегда; чужое — только владельцу календаря и только публичное.
+    const cur=state.calendars.find(c=>c.id===state.curCal);
+    const isOwner=cur&&cur.owner_id===state.me;
+    const canManage=e.author_id===state.me||(isOwner&&e.visibility!=='private');
     row.innerHTML='<span class="dot" style="background:'+catColor(e.category_id)+'"></span>'+
       '<span class="dtext">'+(e.time?'<span class="dt">'+fmtTime(e.time)+'</span>':'')+'<span class="dtit">'+e.title+'</span></span>'+
       (e.visibility==='private'?lockSVG():'')+
-      '<span class="dbtns">'+
-        '<button class="ibtn" data-act="edit" title="Изменить">'+pencilSVG()+'</button>'+
-        '<button class="ibtn dang" data-act="del" title="Удалить">'+trashSVG()+'</button>'+
-      '</span>';
-    row.querySelector('[data-act="edit"]').onclick=()=>openForm(state.dayKey,e);
-    row.querySelector('[data-act="del"]').onclick=()=>deleteEvent(e.id);
+      (canManage
+        ?'<span class="dbtns">'+
+          '<button class="ibtn" data-act="edit" title="Изменить">'+pencilSVG()+'</button>'+
+          '<button class="ibtn dang" data-act="del" title="Удалить">'+trashSVG()+'</button>'+
+        '</span>'
+        :'');
+    if(canManage){
+      row.querySelector('[data-act="edit"]').onclick=()=>openForm(state.dayKey,e);
+      row.querySelector('[data-act="del"]').onclick=()=>deleteEvent(e.id);
+    }
     box.appendChild(row);
   });
 }
