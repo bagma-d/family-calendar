@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Семейный календарь</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Вход -->
+<div class="login" id="login">
+  <div class="login-card">
+    <h2>Семейный календарь</h2>
+    <div class="msub">Войдите, чтобы видеть события вашей семьи</div>
+    <div class="fld"><label>Email</label><input id="lEmail" type="email" placeholder="you@mail.ru"></div>
+    <div class="fld"><label>Пароль</label><input id="lPass" type="password" placeholder="Пароль"></div>
+    <div class="msg" id="lMsg"></div>
+    <div class="mactions" style="justify-content:stretch">
+      <button class="btn btn-primary" style="width:100%" id="loginBtn">Войти</button>
+    </div>
+    <div style="text-align:center;margin-top:10px">
+      <button class="linklike" id="regBtn">Регистрация</button>
+    </div>
+  </div>
+</div>
+
+<!-- Шапка -->
+<header class="topbar">
+  <button class="icon-btn" id="burger" title="Меню">☰</button>
+  <div class="month-nav">
+    <button class="nav-arrow" id="prevM" title="Предыдущий месяц">‹</button>
+    <div class="month-title" id="monthTitle"></div>
+    <button class="nav-arrow" id="nextM" title="Следующий месяц">›</button>
+  </div>
+  <div class="top-right">
+    <button class="btn" id="todayBtn">Сегодня</button>
+    <div class="filtwrap">
+      <button class="funbtn" id="funBtn" title="Фильтры по категориям">
+        <svg width="16" height="16" viewBox="0 0 16 16"><path d="M1.5 2.5h13L9.5 8.5v5l-3 1.5v-6.5L1.5 2.5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        <span class="fdot"></span>
+      </button>
+      <div class="popover" id="filterPop">
+        <div class="pop-chips" id="popChips"></div>
+        <div class="pop-catadd" id="popCatAdd">
+          <input type="text" id="pcName" placeholder="Название">
+          <input type="color" id="pcColor" value="#4f8ef7" title="Цвет">
+          <button class="btn btn-primary" id="btnPopAdd">Добавить</button>
+          <button class="btn" id="btnPopCancel">Отмена</button>
+        </div>
+        <div class="msg" id="popMsg"></div>
+        <div class="pop-foot">
+          <button class="pop-clear" id="popClear">Сбросить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Календарь -->
+<main class="cal-wrap">
+  <div class="cal-card">
+    <div class="weekrow-head">
+      <div class="dow"></div>
+      <div class="dow">Пн</div><div class="dow">Вт</div><div class="dow">Ср</div>
+      <div class="dow">Чт</div><div class="dow">Пт</div><div class="dow we">Сб</div><div class="dow we">Вс</div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<!-- Меню -->
+<div class="overlay" id="menuOverlay"></div>
+<nav class="drawer" id="drawer">
+  <button class="icon-btn dclose" id="btnCloseMenu">✕</button>
+  <h3>Календари</h3>
+  <div id="calList"></div>
+  <button class="ditem" id="btnNewCal">＋ Новый календарь</button>
+  <button class="ditem" id="btnMembers">👥 Участники календаря</button>
+  <hr class="dsep">
+  <button class="ditem" id="btnGift">🎁 Активировать подарок</button>
+  <button class="ditem" id="btnAdmin">⚙ Панель владельца</button>
+  <hr class="dsep">
+  <button class="ditem" id="btnHelp">Как пользоваться</button>
+  <button class="ditem" id="btnLogout">Выйти</button>
+</nav>
+
+<!-- Окно дня -->
+<div class="modal" id="dayModal">
+  <div class="modal-card day-card">
+    <div class="day-head">
+      <div class="dnum" id="dayNum"></div>
+      <div class="ddate" id="dayDate"></div>
+      <button class="day-plus" id="btnDayPlus" title="Добавить">+</button>
+    </div>
+    <div class="day-list" id="dayList"></div>
+  </div>
+</div>
+
+<!-- Участники календаря -->
+<div class="modal" id="memModal">
+  <div class="modal-card" style="width:440px">
+    <h3>Участники календаря</h3>
+    <div class="msub" id="memCalName"></div>
+    <div class="memlist" id="memList"></div>
+    <div class="fld" style="margin-top:14px" id="memAddRow">
+      <label>Добавить участника по email</label>
+      <div class="catselect">
+        <input id="memEmail" placeholder="email зарегистрированного человека">
+        <button class="ibtn2" id="btnMemAdd" title="Добавить">＋</button>
+      </div>
+    </div>
+    <div class="msg" id="memMsg"></div>
+    <div class="mactions">
+      <button class="btn" id="btnMemClose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Новая категория из формы события -->
+<div class="modal" id="ncModal">
+  <div class="modal-card newcat-card">
+    <h3>Новая категория</h3>
+    <div class="fld"><label>Название</label><input id="ncName" placeholder="Например: Кружки"></div>
+    <div class="fld"><label>Цвет</label><input type="color" id="ncColor" value="#4f8ef7"></div>
+    <div class="msg" id="ncMsg"></div>
+    <div class="mactions">
+      <button class="btn" id="btnNcCancel">Отмена</button>
+      <button class="btn btn-primary" id="btnNcAdd">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Форма события -->
+<div class="modal" id="evModal">
+  <div class="modal-card">
+    <h3 id="evTitle">Новое событие</h3>
+    <div class="msub" id="evDateLabel"></div>
+    <div class="fld"><label>Название</label><input id="fTitle" placeholder="Например: Поездка в Суздаль"></div>
+    <div class="row2">
+      <div class="fld"><label>Время (не обязательно)</label><input id="fTime" type="time"></div>
+      <div class="fld"><label>Категория</label>
+        <div class="catselect">
+          <select id="fCat"></select>
+          <button class="ibtn2" id="btnNewCatFromForm" title="Добавить категорию">＋</button>
+        </div>
+      </div>
+    </div>
+    <label class="chk"><input type="checkbox" id="fPriv"> Личное — видно только мне</label>
+    <div class="fld"><label>Описание (не обязательно)</label><textarea id="fDesc" rows="2"></textarea></div>
+    <div class="msg" id="evMsg"></div>
+    <div class="mactions">
+      <button class="btn" id="btnEvCancel">Отмена</button>
+      <button class="btn btn-primary" id="btnEvSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Подарок -->
+<div class="modal" id="giftModal">
+  <div class="modal-card">
+    <h3>Активировать подарок</h3>
+    <div class="msub">Введите код из подарочного сообщения</div>
+    <div class="fld"><label>Код</label><input id="gCode" placeholder="Код подарка"></div>
+    <div class="msg" id="giftMsg"></div>
+    <div class="mactions">
+      <button class="btn" id="btnGiftClose">Закрыть</button>
+      <button class="btn btn-primary" id="btnGiftApply">Активировать</button>
+    </div>
+  </div>
+</div>
+
+<!-- Панель владельца -->
+<div class="modal" id="adminModal">
+  <div class="modal-card" style="width:440px">
+    <h3>Панель владельца</h3>
+    <div class="fld"><label>Email получателя</label><input id="aEmail" placeholder="family@mail.ru"></div>
+    <div class="fld"><label>Период подписки</label>
+      <select id="aPlan">
+        <option value="family_pro_1m">Family Pro · 1 месяц</option>
+        <option value="family_pro_12m">Family Pro · 12 месяцев</option>
+        <option value="family_pro_life">Family Pro · навсегда</option>
+      </select>
+    </div>
+    <div class="mactions" style="justify-content:flex-start">
+      <button class="btn btn-primary" id="btnAdminGrant">Подарить подписку</button>
+    </div>
+    <hr class="dsep">
+    <div class="fld" style="margin-top:10px"><label>Email для отзыва подписки</label><input id="aEmail2" placeholder="family@mail.ru"></div>
+    <div class="mactions" style="justify-content:flex-start">
+      <button class="btn btn-danger" id="btnAdminRevoke">Отозвать подписку</button>
+    </div>
+    <div class="msg" id="adminMsg"></div>
+    <div class="mactions">
+      <button class="btn" id="btnAdminClose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Инструкция -->
+<div class="help" id="help">
+  <div class="help-in">
+    <h2>Как пользоваться</h2>
+    <h4>Календарь</h4>
+    <ul>
+      <li>Стрелки ‹ › листают месяцы, кнопка «Сегодня» возвращает к текущему дню.</li>
+      <li>Слева — номера недель по году.</li>
+      <li>Сегодняшний день выделен кружком.</li>
+    </ul>
+    <h4>События</h4>
+    <ul>
+      <li>Кнопка «＋» в правом верхнем углу ячейки — добавить событие в этот день.</li>
+      <li>Клик по ячейке — открыть день: список событий, добавление, изменение и удаление.</li>
+      <li>События показываются по возрастанию времени, «весь день» — в начале списка.</li>
+      <li>Событие с <b>замочком</b> — личное, его видите только вы.</li>
+      <li>Если время не указано — событие идёт «весь день» (курсивом).</li>
+    </ul>
+    <h4>Категории</h4>
+    <ul>
+      <li>Воронка в шапке открывает категории-фильтры: нажали — остались только её события, вторая добавляется к первой.</li>
+      <li>«Сбросить» возвращает все события. Когда фильтр включён, на воронке горит красная точка.</li>
+      <li>Плашка «＋» в ряду категорий добавляет новую — название и цвет. Название должно быть уникальным в календаре.</li>
+      <li>Новую категорию можно добавить и в форме события — значок «＋» рядом с выбором категории.</li>
+    </ul>
+    <h4>Меню ☰</h4>
+    <ul>
+      <li>Переключение календарей, создание нового календаря, участники, подарок, панель владельца, эта справка.</li>
+    </ul>
+    <h4>Участники</h4>
+    <ul>
+      <li>«Участники календаря» в меню — список и добавление по email. Добавлять может владелец календаря.</li>
+      <li>Человек должен сначала зарегистрироваться на этой странице, потом вы добавляете его по email.</li>
+      <li>Личные (с замочком) события каждого видны только ему — даже админу календаря.</li>
+    </ul>
+    <div class="mactions" style="justify-content:flex-start;margin-top:20px">
+      <button class="btn btn-primary" id="btnHelpBack">← Назад</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
