@@ -30,6 +30,9 @@ export async function enterApp(){
   const {data}=await sb.auth.getUser();
   if(!data.user)return;
   state.me=data.user.id;
+  state.meEmail=data.user.email;
+  const du=document.getElementById('drawerUser');
+  if(du)du.querySelector('b').textContent=data.user.email;
   document.getElementById('login').style.display='none';
   const n=new Date();
   state.view={y:n.getFullYear(),m:n.getMonth()};
