@@ -14,7 +14,7 @@ const CELL_MIN=150, GAP=6;
 const SWIPE_MIN=60;
 const SHOWN_EVENTS=3;
 const EST_CELL=140;      // оценка высоты ячейки до первого замера
-const DOWS=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const DOWS=['вс','пн','вт','ср','чт','пт','сб'];
 let lastMaxH=0;          // высота самой наполненной ячейки за всю сессию
 
 function anchorDate(){
@@ -97,7 +97,6 @@ function drawCells(){
   const end=new Date(start);
   end.setDate(start.getDate()+cols*rows-1);
   const tk=todayKey();
-  const am=start.getMonth();
 
   document.getElementById('mMonthTitle').textContent=titleFor(end);
   renderChips();updateFunDot();
@@ -108,7 +107,7 @@ function drawCells(){
   for(let i=0;i<cols*rows;i++){
     const k=key(cur.getFullYear(),cur.getMonth(),cur.getDate());
     const cell=document.createElement('div');
-    cell.className='m-cell'+(k===tk?' today':'')+(cur.getMonth()!==am?' dim':'');
+    cell.className='m-cell'+(k===tk?' today':'')+(cur.getDay()===0||cur.getDay()===6?' we':'');
     cell.innerHTML='<button class="m-plus" title="Добавить событие">＋</button>'+
       '<div class="m-dhead"><span class="m-dnum">'+cur.getDate()+'</span>'+
       '<span class="m-dow">'+DOWS[cur.getDay()]+'</span></div>'+
