@@ -47,5 +47,6 @@ export function render(){
       grid.appendChild(cell);
     }
   }
+    if(state.afterRender)state.afterRender();
 }
 function key2(dt){return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');}

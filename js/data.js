@@ -87,3 +87,22 @@ export async function createCalendarInner(name){
   state.curCal=data.id;
   await loadCalendars();
 }
+// Загрузка событий за диапазон дат с обновлением кэша (без полной очистки)
+export async function loadRange(k1,k2){
+  const {data,error}=await sb.from('events')
+    .select('id,date,time,title,description,visibility,author_id,category_id')
+    .eq('calendar_id',state.curCal).gte('date',k1).lte('date',k2);
+  if(error){console.error(error.message);return;}
+  // Даты диапазона в кэше заменяются целиком — без дублей
+  const byDate={};
+  (data||[]).forEach(e=>{
+    if(!byDate[e.date])byDate[e.date]=[];
+    byDate[e.date].push(e);
+  });
+  const d1=new Date(+k1.slice(0,4),+k1.slice(5,7)-1,+k1.slice(8,10));
+  const d2=new Date(+k2.slice(0,4),+k2.slice(5,7)-1,+k2.slice(8,10));
+  for(let d=new Date(d1);d<=d2;d.setDate(d.getDate()+1)){
+    const k=key(d.getFullYear(),d.getMonth(),d.getDate());
+    state.monthCache[k]=byDate[k]||[];
+  }
+}

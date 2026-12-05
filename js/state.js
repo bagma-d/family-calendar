@@ -9,5 +9,6 @@ export const state={
   editKey:null, editId:null,
   dayKey:null,
   members:[],
-  isCalAdmin:false
+  isCalAdmin:false,
+  afterRender:null   // хук: что вызвать после каждой перерисовки (мобильный рендер)
 };
