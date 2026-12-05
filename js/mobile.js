@@ -215,6 +215,14 @@ window.addEventListener('resize',()=>{
   clearTimeout(rsTimer);
   rsTimer=setTimeout(()=>goTo(anchorDate()),150);
 });
+/* Гамбургер: открываем то же меню, что и на десктопе */
+const burger=document.getElementById('mBurger');
+if(burger){
+  burger.onclick=()=>{
+    document.querySelector('.overlay').classList.add('show');
+    document.querySelector('.drawer').classList.add('open');
+  };
+}
 
 /* Хук: перерисовывать мобильный экран после каждого общего рендера */
 state.afterRender=()=>{
