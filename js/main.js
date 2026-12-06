@@ -1,15 +1,15 @@
-import { sb } from './config.js';
-import { state } from './state.js';
-import { closeModal } from './utils.js';
-import { loadMonth } from './data.js';
-import { render } from './calendar.js';
-import { closeFilterPop } from './categories.js';
-import { closeMenu, openMenu } from './menu.js';
-import { createCalendar } from './data.js';
-import { openMembers } from './members.js';
-import { openGift, openAdmin, openHelp, closeHelp } from './panels.js';
-import { doLogin, doRegister, doLogout } from './auth.js';
-import './mobile.js';
+import { sb } from './config.js?v=8';
+import { state } from './state.js?v=8';
+import { closeModal } from './utils.js?v=8';
+import { loadMonth } from './data.js?v=8';
+import { render } from './calendar.js?v=8';
+import { closeFilterPop } from './categories.js?v=8';
+import { closeMenu, openMenu } from './menu.js?v=8';
+import { createCalendar } from './data.js?v=8';
+import { openMembers } from './members.js?v=8';
+import { openGift, openAdmin, openHelp, closeHelp } from './panels.js?v=8';
+import { doLogin, doRegister, doLogout } from './auth.js?v=8';
+import './mobile.js?v=10';
 
 // Шапка
 document.getElementById('prevM').onclick=async()=>{

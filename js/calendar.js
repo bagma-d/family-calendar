@@ -1,8 +1,8 @@
-import { MONTHS } from './config.js';
-import { state } from './state.js';
-import { isoWeek, todayKey, fmtTime, lockSVG } from './utils.js';
-import { visibleEvents, catColor } from './data.js';
-import { openDay, openForm } from './events.js';
+import { MONTHS } from './config.js?v=8';
+import { state } from './state.js?v=8';
+import { isoWeek, todayKey, fmtTime, lockSVG } from './utils.js?v=8';
+import { visibleEvents, catColor } from './data.js?v=8';
+import { openDay, openForm } from './events.js?v=8';
 
 export function render(){
   const tk=todayKey();

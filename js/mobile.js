@@ -1,12 +1,13 @@
 // Мобильная версия: сетка без прокрутки, ячейки подбираются под экран.
 // Высота каждой ячейки = высоте самой наполненной ячейки; максимум
 // сохраняется между экранами — пустые периоды не сжимают ячейки.
-// Свайп вниз — вперёд, свайп вверх — назад.
-import { MONTHS } from './config.js';
-import { state } from './state.js';
-import { key, todayKey, fmtTime, lockSVG } from './utils.js';
-import { visibleEvents, catColor, loadRange } from './data.js';
-import { openDay, openForm } from './events.js';
+// Свайп вверх — вперёд, свайп вниз — назад.
+import { MONTHS } from './config.js?v=8';
+import { state } from './state.js?v=8';
+import { key, todayKey, fmtTime, lockSVG } from './utils.js?v=8';
+import { visibleEvents, catColor, loadRange } from './data.js?v=8';
+import { openDay, openForm } from './events.js?v=8';
+import { renderChips, updateFunDot } from './categories.js?v=8';
 
 let anchor=null;
 let cols=1, rows=1;
@@ -15,6 +16,8 @@ const SWIPE_MIN=60;
 const SHOWN_EVENTS=3;
 const EST_CELL=140;      // оценка высоты ячейки до первого замера
 const DOWS=['вс','пн','вт','ср','чт','пт','сб'];
+const MONTHS_GEN=['Января','Февраля','Марта','Апреля','Мая','Июня',
+  'Июля','Августа','Сентября','Октября','Ноября','Декабря'];
 let lastMaxH=0;          // высота самой наполненной ячейки за всю сессию
 
 function anchorDate(){
@@ -34,22 +37,6 @@ function titleFor(end){
     end.getDate()+' '+MONTHS[end.getMonth()].slice(0,3);
 }
 
-function renderChips(){
-  let html=state.CATS.map(c=>'<button class="chip'+(state.filters.has(c.id)?' active':'')+
-    '" style="--chipc:'+c.color+';--chipbg:'+c.color+'1a" data-cat="'+c.id+'">'+
-    '<span class="dot" style="background:'+c.color+'"></span>'+c.name+'</button>').join('');
-  document.getElementById('mChips').innerHTML=html;
-  document.querySelectorAll('#mChips .chip').forEach(ch=>{
-    ch.onclick=()=>{
-      const id=ch.dataset.cat;
-      if(state.filters.has(id))state.filters.delete(id);else state.filters.add(id);
-      renderChips();updateFunDot();renderMobile();
-    };
-  });
-}
-function updateFunDot(){
-  document.getElementById('mFunBtn').classList.toggle('filtered',state.filters.size>0);
-}
 
 async function goTo(dt){
   const start=mondayOf(dt);
@@ -108,10 +95,13 @@ function drawCells(){
     const k=key(cur.getFullYear(),cur.getMonth(),cur.getDate());
     const cell=document.createElement('div');
     cell.className='m-cell'+(k===tk?' today':'')+(cur.getDay()===0||cur.getDay()===6?' we':'');
-    cell.innerHTML='<button class="m-plus" title="Добавить событие">＋</button>'+
-      '<div class="m-dhead"><span class="m-dnum">'+cur.getDate()+'</span>'+
-      '<span class="m-dow">'+DOWS[cur.getDay()]+'</span></div>'+
-      '<div class="m-evts"></div>';
+  cell.innerHTML='<button class="m-plus" title="Добавить событие">＋</button>'+
+  '<div class="m-dheadrow">'+
+    '<div class="m-dhead"><span class="m-dnum">'+cur.getDate()+'</span>'+
+    '<span class="m-dow">'+DOWS[cur.getDay()]+'</span></div>'+
+    '<span class="m-mon">'+MONTHS_GEN[cur.getMonth()]+'</span>'+
+  '</div>'+
+  '<div class="m-evts"></div>';
     const evts=cell.querySelector('.m-evts');
     const list=visibleEvents(k);
     if(!list.length){
@@ -191,7 +181,7 @@ dayBox.addEventListener('touchend',e=>{
   const dy=e.changedTouches[0].clientY-tsY;
   if(Math.abs(dy)<SWIPE_MIN)return;
   if(Math.abs(dx)>Math.abs(dy))return;
-  shift(dy>0?1:-1);
+  shift(dy>0?-1:1);
 });
 
 /* ---------- Прочие обработчики ---------- */

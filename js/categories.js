@@ -1,25 +1,41 @@
-import { sb } from './config.js';
-import { state } from './state.js';
-import { showMsg, isDuplicateCatError, closeModal } from './utils.js';
-import { render } from './calendar.js';
+import { sb } from './config.js?v=8';
+import { state } from './state.js?v=8';
+import { showMsg, isDuplicateCatError, closeModal } from './utils.js?v=8';
+import { render } from './calendar.js?v=8';
 
+/* ---------- Чипы категорий (общие для десктопа и мобильной версии) ---------- */
+function chipHtml(c){
+  return '<button class="chip'+(state.filters.has(c.id)?' active':'')+
+    '" style="--chipc:'+c.color+';--chipbg:'+c.color+'1a" data-cat="'+c.id+
+    '" title="'+c.name.replace(/"/g,'&quot;')+'">'+
+    '<span class="dot" style="background:'+c.color+'"></span>'+c.name+'</button>';
+}
 export function renderChips(){
-  let html=state.CATS.map(c=>'<button class="chip'+(state.filters.has(c.id)?' active':'')+'" style="--chipc:'+c.color+';--chipbg:'+c.color+'1a" data-cat="'+c.id+'" title="'+c.name+'">'+
-    '<span class="dot" style="background:'+c.color+'"></span>'+c.name+'</button>').join('');
-  html+='<button class="chip-plus" id="popPlus" title="Добавить категорию">＋</button>';
-  document.getElementById('popChips').innerHTML=html;
-  document.querySelectorAll('#popChips .chip').forEach(ch=>{
+  const chips=state.CATS.map(chipHtml).join('');
+  const plus='<button class="chip-plus" title="Добавить категорию">＋</button>';
+  const pop=document.getElementById('popChips');
+  if(pop){pop.innerHTML=chips+plus;bindChips(pop,togglePopCatAdd);}
+  const m=document.getElementById('mChips');
+  if(m){m.innerHTML=chips+plus;bindChips(m,toggleMPopCatAdd);}
+}
+function bindChips(root,plusAction){
+  root.querySelectorAll('.chip').forEach(ch=>{
     ch.onclick=()=>{
       const id=ch.dataset.cat;
       if(state.filters.has(id))state.filters.delete(id);else state.filters.add(id);
       renderChips();updateFunDot();render();
     };
   });
-  document.getElementById('popPlus').onclick=togglePopCatAdd;
+  const p=root.querySelector('.chip-plus');
+  if(p)p.onclick=plusAction;
 }
 export function updateFunDot(){
-  document.getElementById('funBtn').classList.toggle('filtered',state.filters.size>0);
+  const f=state.filters.size>0;
+  document.getElementById('funBtn')?.classList.toggle('filtered',f);
+  document.getElementById('mFunBtn')?.classList.toggle('filtered',f);
 }
+
+/* ---------- Воронка: поповер ---------- */
 export function closeFilterPop(){
   document.getElementById('filterPop').classList.remove('show');
 }
@@ -29,39 +45,92 @@ function toggleFilterPop(){
   document.getElementById('popCatAdd').classList.remove('show');
   showMsg('popMsg','');
 }
-document.getElementById('funBtn').addEventListener('click',e=>{e.stopPropagation();toggleFilterPop();});
 document.getElementById('filterPop').addEventListener('click',e=>e.stopPropagation());
 document.addEventListener('click',closeFilterPop);
-document.getElementById('popClear').addEventListener('click',()=>{
-  state.filters.clear();renderChips();updateFunDot();render();
-});
-document.getElementById('btnPopAdd').addEventListener('click',savePopCat);
-document.getElementById('btnPopCancel').addEventListener('click',togglePopCatAdd);
 
-function togglePopCatAdd(){
-  const r=document.getElementById('popCatAdd');
+/* ---------- Добавление категории ---------- */
+function toggleForm(formId,nameId){
+  const r=document.getElementById(formId);
   r.classList.toggle('show');
   if(r.classList.contains('show')){
-    document.getElementById('pcName').value='';
-    document.getElementById('pcName').focus();
+    document.getElementById(nameId).value='';
+    document.getElementById(nameId).focus();
   }
 }
-export async function savePopCat(){
-  const n=document.getElementById('pcName').value.trim();
-  if(!n){showMsg('popMsg','err','Введите название категории');return;}
+function togglePopCatAdd(){toggleForm('popCatAdd','pcName');}
+function toggleMPopCatAdd(){toggleForm('mPopCatAdd','mpcName');}
+
+export async function saveCat(which){
+  const m=which==='mPop';
+  const n=document.getElementById(m?'mpcName':'pcName').value.trim();
+  const msg=m?'mPopMsg':'popMsg';
+  if(!n){showMsg(msg,'err','Введите название категории');return;}
   const {data,error}=await sb.from('categories')
-    .insert({calendar_id:state.curCal,name:n,color:document.getElementById('pcColor').value})
+    .insert({calendar_id:state.curCal,name:n,
+      color:document.getElementById(m?'mpcColor':'pcColor').value})
     .select().single();
   if(error){
-    showMsg('popMsg','err',isDuplicateCatError(error)
+    showMsg(msg,'err',isDuplicateCatError(error)
       ?'Такая категория уже есть в этом календаре':error.message);
     return;
   }
   state.CATS.push(data);
   renderChips();
-  document.getElementById('popCatAdd').classList.remove('show');
-  showMsg('popMsg','ok','Категория добавлена');
+  document.getElementById(m?'mPopCatAdd':'popCatAdd').classList.remove('show');
+  showMsg(msg,'ok','Категория добавлена');
 }
+
+/* ---------- Редактор категорий ---------- */
+export function openCatEditor(){
+  closeFilterPop();
+  document.getElementById('mFilterPop')?.classList.remove('show');
+  const list=document.getElementById('catEditList');
+  list.innerHTML=state.CATS.map(c=>
+    '<div class="cat-edit-row" data-id="'+c.id+'">'+
+    '<input type="color" class="ce-color" value="'+c.color+'">'+
+    '<input type="text" class="ce-name" value="'+c.name.replace(/"/g,'&quot;')+'">'+
+    '<button class="ce-del" title="Удалить категорию">🗑</button></div>').join('');
+  list.querySelectorAll('.ce-del').forEach(b=>{
+    b.onclick=()=>delCat(b.closest('.cat-edit-row').dataset.id);
+  });
+  showMsg('catEditMsg','');
+  document.getElementById('catEditModal').classList.add('show');
+}
+async function delCat(id){
+  if(!confirm('Удалить категорию?'))return;
+  const {error}=await sb.from('categories').delete().eq('id',id);
+  if(error){showMsg('catEditMsg','err',error.message);return;}
+  state.CATS=state.CATS.filter(c=>String(c.id)!==id);
+  state.filters.delete(id);
+  renderChips();updateFunDot();render();
+  openCatEditor();
+}
+export async function saveCatEdits(){
+  for(const r of document.querySelectorAll('#catEditList .cat-edit-row')){
+    const id=r.dataset.id;
+    const name=r.querySelector('.ce-name').value.trim();
+    const color=r.querySelector('.ce-color').value;
+    const c=state.CATS.find(x=>String(x.id)===id);
+    if(!c||!name||(c.name===name&&c.color===color))continue;
+    const {error}=await sb.from('categories').update({name:name,color:color}).eq('id',id);
+    if(error){
+      showMsg('catEditMsg','err',isDuplicateCatError(error)
+        ?'Такая категория уже есть в этом календаре':error.message);
+      return;
+    }
+    c.name=name;c.color=color;
+  }
+  const sel=document.getElementById('fCat');
+  if(sel){
+    const cur=sel.value;
+    sel.innerHTML=state.CATS.map(c=>'<option value="'+c.id+'">'+c.name+'</option>').join('');
+    if([...sel.options].some(o=>o.value===cur))sel.value=cur;
+  }
+  renderChips();updateFunDot();render();
+  closeModal('catEditModal');
+}
+
+/* ---------- Новая категория из формы события (без изменений) ---------- */
 export function openNewCat(){
   document.getElementById('ncName').value='';
   showMsg('ncMsg','');
@@ -86,6 +155,16 @@ export async function saveNewCatFromForm(){
   renderChips();
   closeModal('ncModal');
 }
-document.getElementById('btnNewCatFromForm').addEventListener('click',openNewCat);
-document.getElementById('btnNcAdd').addEventListener('click',saveNewCatFromForm);
-document.getElementById('btnNcCancel').addEventListener('click',()=>closeModal('ncModal'));
+
+/* ---------- Привязки (единственные, без дублей) ---------- */
+function on(id,fn){const el=document.getElementById(id);if(el)el.addEventListener('click',fn);}
+
+on('funBtn',e=>{e.stopPropagation();toggleFilterPop();});
+on('popClear',()=>{state.filters.clear();renderChips();updateFunDot();render();});
+on('btnPopAdd',()=>saveCat('pop'));
+on('btnPopCancel',togglePopCatAdd);
+on('btnMPopAdd',()=>saveCat('mPop'));
+on('btnMPopCancel',toggleMPopCatAdd);
+on('popEdit',openCatEditor);
+on('mPopEdit',openCatEditor);
+on('btnCatEditDone',saveCatEdits);

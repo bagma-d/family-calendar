@@ -1,6 +1,6 @@
-import { sb } from './config.js';
-import { state } from './state.js';
-import { showMsg, initials, displayName, trashSVG, closeModal } from './utils.js';
+import { sb } from './config.js?v=8';
+import { state } from './state.js?v=8';
+import { showMsg, initials, displayName, trashSVG, closeModal } from './utils.js?v=8';
 
 export async function openMembers(){
   if(!state.curCal){alert('Сначала выберите или создайте календарь');return;}

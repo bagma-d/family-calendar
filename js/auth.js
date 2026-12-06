@@ -1,7 +1,7 @@
-import { sb } from './config.js';
-import { state } from './state.js';
-import { showMsg } from './utils.js';
-import { loadCalendars, loadAll, createCalendarInner } from './data.js';
+import { sb } from './config.js?v=8';
+import { state } from './state.js?v=8';
+import { showMsg } from './utils.js?v=8';
+import { loadCalendars, loadAll, createCalendarInner } from './data.js?v=8';
 
 export async function doLogin(){
   showMsg('lMsg','','');

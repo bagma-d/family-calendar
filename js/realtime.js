@@ -1,9 +1,9 @@
 // Подписка на изменения событий текущего календаря в реальном времени.
 // Подписка пересоздаётся при каждом переключении календаря.
-import { sb } from './config.js';
-import { state } from './state.js';
-import { render } from './calendar.js';
-import { refreshDayIfOpen } from './events.js';
+import { sb } from './config.js?v=8';
+import { state } from './state.js?v=8';
+import { render } from './calendar.js?v=8';
+import { refreshDayIfOpen } from './events.js?v=8';
 
 let channel=null;
 

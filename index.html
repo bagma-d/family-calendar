@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Семейный календарь</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="css/style.css?v=7">
+<link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
 
@@ -50,9 +50,10 @@
           <button class="btn" id="btnPopCancel">Отмена</button>
         </div>
         <div class="msg" id="popMsg"></div>
-        <div class="pop-foot">
-          <button class="pop-clear" id="popClear">Сбросить</button>
-        </div>
+<div class="pop-foot">
+  <button class="pop-clear" id="popEdit" title="Редактировать категории">✎</button>
+  <button class="pop-clear" id="popClear" title="Сбросить">↺</button>
+</div>
       </div>
     </div>
   </div>
@@ -129,6 +130,16 @@
     <div class="mactions">
       <button class="btn" id="btnNcCancel">Отмена</button>
       <button class="btn btn-primary" id="btnNcAdd">Добавить</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="catEditModal">
+  <div class="modal-card">
+    <h3>Категории</h3>
+    <div id="catEditList"></div>
+    <div class="msg" id="catEditMsg"></div>
+    <div class="mactions">
+      <button class="btn btn-primary" id="btnCatEditDone">Готово</button>
     </div>
   </div>
 </div>
@@ -256,14 +267,22 @@
       </button>
     </div>
   </header>
-  <div class="m-pop" id="mFilterPop">
+    <div class="m-pop" id="mFilterPop">
     <div class="pop-chips" id="mChips"></div>
-    <div class="pop-foot">
-      <button class="pop-clear" id="mPopClear">Сбросить</button>
+    <div class="pop-catadd" id="mPopCatAdd">
+      <input type="text" id="mpcName" placeholder="Название">
+      <input type="color" id="mpcColor" value="#4f8ef7" title="Цвет">
+      <button class="btn btn-primary" id="btnMPopAdd">Добавить</button>
+      <button class="btn" id="btnMPopCancel">Отмена</button>
     </div>
-  </div>
+    <div class="msg" id="mPopMsg"></div>
+    <div class="pop-foot">
+      <button class="pop-clear" id="mPopEdit" title="Редактировать категории">✎</button>
+      <button class="pop-clear" id="mPopClear" title="Сбросить">↺</button>
+    </div>
+    </div>
   <main class="m-days" id="mDays"></main>
 </div>
-<script type="module" src="js/main.js?v=7"></script>
+<script type="module" src="js/main.js?v=9"></script>
 </body>
 </html>

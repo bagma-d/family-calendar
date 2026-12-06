@@ -1,5 +1,5 @@
-import { sb } from './config.js';
-import { showMsg, closeModal } from './utils.js';
+import { sb } from './config.js?v=8';
+import { showMsg, closeModal } from './utils.js?v=8';
 
 export function openGift(){
   showMsg('giftMsg','');

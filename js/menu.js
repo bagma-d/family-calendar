@@ -1,5 +1,5 @@
-import { state } from './state.js';
-import { renderCalList } from './data.js';
+import { state } from './state.js?v=8';
+import { renderCalList } from './data.js?v=8';
 
 export function openMenu(){
   document.getElementById('drawer').classList.add('open');

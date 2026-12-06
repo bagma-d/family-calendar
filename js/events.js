@@ -1,8 +1,8 @@
-import { sb, MONTHS, DOW } from './config.js';
-import { state } from './state.js';
-import { showMsg, fmtTime, sortByTime, lockSVG, pencilSVG, trashSVG, closeModal } from './utils.js';
-import { loadMonth, visibleEvents, catColor } from './data.js';
-import { render } from './calendar.js';
+import { sb, MONTHS, DOW } from './config.js?v=8';
+import { state } from './state.js?v=8';
+import { showMsg, fmtTime, sortByTime, lockSVG, pencilSVG, trashSVG, closeModal } from './utils.js?v=8';
+import { loadMonth, visibleEvents, catColor } from './data.js?v=8';
+import { render } from './calendar.js?v=8';
 
 export function openDay(k){
   state.dayKey=k;

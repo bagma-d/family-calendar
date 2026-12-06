@@ -90,14 +90,20 @@ button{font-family:inherit;cursor:pointer}
 }
 .pop-catadd .btn{padding:6px 10px;font-size:12px}
 .pop-foot{
-  display:flex;align-items:center;justify-content:flex-end;
+  display:flex;align-items:center;justify-content:space-between;
   margin-top:12px;padding-top:10px;border-top:1px solid var(--line);
 }
 .pop-clear{
-  background:none;border:none;color:var(--muted);font-size:12.5px;
-  text-decoration:underline;padding:0;
+  background:none;border:none;color:var(--muted);font-size:15px;
+  padding:2px 6px;line-height:1;
 }
-.pop-clear:hover{color:var(--ink)}
+.pop-clear:hover{color:var(--accent)}
+.cat-edit-row{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.cat-edit-row .ce-color{width:38px;height:34px;padding:2px;border:1px solid var(--line);border-radius:9px;flex-shrink:0;cursor:pointer}
+.cat-edit-row .ce-name{flex:1;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:9px;font-size:13px;font-family:inherit}
+.cat-edit-row .ce-name:focus{outline:none;border-color:var(--accent)}
+.cat-edit-row .ce-del{width:34px;height:34px;flex-shrink:0;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--muted);font-size:14px;line-height:1}
+.cat-edit-row .ce-del:hover{color:#d64545;border-color:#f3c1c1}
 
 /* ---------- Календарь ---------- */
 .cal-wrap{flex:1;display:flex;min-height:0;padding:8px 14px 14px}
@@ -331,7 +337,7 @@ button{font-family:inherit;cursor:pointer}
     color:var(--ink);font-weight:600;
   }
   .m-burger{
-    width:30px;height:30px;flex-shrink:0;
+    width:28px;height:28px;flex-shrink:0;
     border:1px solid var(--line);border-radius:10px;
     background:var(--card);color:var(--ink);
     font-size:15px;line-height:1;
@@ -342,6 +348,7 @@ button{font-family:inherit;cursor:pointer}
   .m-monthnav .nav-arrow{width:28px;height:28px;font-size:15px}
   .m-actions{grid-column:3;justify-self:end;display:flex;gap:8px;align-items:center}
   .m-actions .btn{padding:6px 10px;font-size:12px}
+  .m-actions .funbtn{height:auto;padding:5px 0px}
   .m-pop{
     display:none;margin:4px 10px;background:var(--card);
     border-radius:0;padding:12px;
@@ -350,7 +357,7 @@ button{font-family:inherit;cursor:pointer}
   .m-pop.show{display:block}
   .m-pop .pop-chips{display:flex;flex-wrap:wrap;gap:7px}
   .m-pop .pop-foot{
-    display:flex;justify-content:flex-end;margin-top:10px;
+    display:flex;justify-content:space-between;margin-top:10px;
     padding-top:8px;border-top:1px solid var(--line);
   }
   /* Мозаика: колонок столько, сколько влезает; ширина ячеек одинаковая */
@@ -396,4 +403,6 @@ button{font-family:inherit;cursor:pointer}
   .m-evt .lock{margin-top:2px;flex-shrink:0;opacity:.55}
   .m-more{font-size:9.5px;color:var(--muted);padding:1px 4px}
   .m-empty{color:var(--muted);font-size:10px}
+  .m-dheadrow{display:flex;align-items:center;gap:4px;width:fit-content}
+  .m-mon{font-size:9px;color:var(--muted);border-left:1px solid var(--line);padding-left:4px;padding-bottom: 11px;}
 }
