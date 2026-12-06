@@ -404,5 +404,5 @@ button{font-family:inherit;cursor:pointer}
   .m-more{font-size:9.5px;color:var(--muted);padding:1px 4px}
   .m-empty{color:var(--muted);font-size:10px}
   .m-dheadrow{display:flex;align-items:center;gap:4px;width:fit-content}
-  .m-mon{font-size:9px;color:var(--muted);border-left:1px solid var(--line);padding-left:4px;padding-bottom: 11px;}
+  .m-mon{font-size:9px;color:var(--muted);border-left:1px solid var(--line);padding-left:4px;padding-bottom: 12px;}
 }
