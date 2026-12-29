@@ -3,7 +3,7 @@ import { state } from './state.js?v=8';
 import { closeModal } from './utils.js?v=8';
 import { loadMonth } from './data.js?v=8';
 import { render } from './calendar.js?v=8';
-import { closeFilterPop } from './categories.js?v=8';
+import { closeFilterPop, saveNewCatFromForm } from './categories.js?v=8';
 import { closeMenu, openMenu } from './menu.js?v=8';
 import { createCalendar } from './data.js?v=8';
 import { openMembers } from './members.js?v=8';
@@ -42,6 +42,10 @@ document.getElementById('loginBtn').onclick=doLogin;
 document.getElementById('regBtn').onclick=doRegister;
 document.getElementById('lPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
 
+// Новая категория из формы события
+document.getElementById('btnNcAdd').onclick=saveNewCatFromForm;
+document.getElementById('btnNcCancel').onclick=()=>closeModal('ncModal');
+
 // Закрытие модалок: клик по фону и Escape
 document.querySelectorAll('.modal').forEach(m=>{
   m.addEventListener('mousedown',e=>{if(e.target===m)m.classList.remove('show');});
@@ -56,7 +60,7 @@ document.addEventListener('keydown',e=>{
 
 // Старт
 sb.auth.getSession().then(({data})=>{
-  if(data.session)import('./auth.js').then(m=>m.enterApp());
+  if(data.session)import('./auth.js?v=8').then(m=>m.enterApp());
 });
 sb.auth.onAuthStateChange(event=>{
   if(event==='SIGNED_OUT'){
