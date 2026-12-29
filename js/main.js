@@ -59,11 +59,26 @@ document.addEventListener('keydown',e=>{
 });
 
 // Старт
+const loader=document.getElementById('loader');
+const showLogin=()=>{document.getElementById('login').style.display='flex';};
+const hideLoader=()=>loader.remove();
+
 sb.auth.getSession().then(({data})=>{
-  if(data.session)import('./auth.js?v=8').then(m=>m.enterApp());
-});
-sb.auth.onAuthStateChange(event=>{
-  if(event==='SIGNED_OUT'){
-    document.getElementById('login').style.display='flex';
+  if(data.session){
+    import('./auth.js?v=8')
+      .then(m=>Promise.resolve(m.enterApp()))
+      .catch(showLogin)
+      .finally(hideLoader);
+  }else{
+    showLogin();
+    hideLoader();
   }
+})
+.catch(()=>{
+  showLogin();
+  hideLoader();
+});
+
+sb.auth.onAuthStateChange(event=>{
+  if(event==='SIGNED_OUT')showLogin();
 });

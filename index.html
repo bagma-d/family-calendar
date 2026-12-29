@@ -5,9 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Семейный календарь</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="css/style.css?v=11">
+<link rel="stylesheet" href="css/style.css?v=12">
 </head>
 <body>
+
+<div id="loader" class="login">
+  <div class="spinner"></div>
+  <div class="ltitle">Семейный календарь</div>
+  <div class="lsub">Загружаем…</div>
+</div>
 
 <!-- Вход -->
 <div class="login" id="login">
@@ -283,6 +289,6 @@
     </div>
   <main class="m-days" id="mDays"></main>
 </div>
-<script type="module" src="js/main.js?v=10"></script>
+<script type="module" src="js/main.js?v=11"></script>
 </body>
 </html>
