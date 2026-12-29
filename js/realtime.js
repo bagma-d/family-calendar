@@ -3,7 +3,7 @@
 import { sb } from './config.js?v=8';
 import { state } from './state.js?v=8';
 import { render } from './calendar.js?v=8';
-import { refreshDayIfOpen } from './events.js?v=8';
+import { refreshDayIfOpen } from './events.js?v=9';
 
 let channel=null;
 

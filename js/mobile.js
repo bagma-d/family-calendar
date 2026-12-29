@@ -6,7 +6,7 @@ import { MONTHS } from './config.js?v=8';
 import { state } from './state.js?v=8';
 import { key, todayKey, fmtTime, lockSVG } from './utils.js?v=8';
 import { visibleEvents, catColor, loadRange } from './data.js?v=8';
-import { openDay, openForm } from './events.js?v=8';
+import { openDay, openForm } from './events.js?v=9';
 import { renderChips, updateFunDot } from './categories.js?v=8';
 
 let anchor=null;
