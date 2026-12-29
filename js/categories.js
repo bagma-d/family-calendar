@@ -3,6 +3,23 @@ import { state } from './state.js?v=8';
 import { showMsg, isDuplicateCatError, closeModal } from './utils.js?v=8';
 import { render } from './calendar.js?v=8';
 
+/* ---------- Видимость кнопок админа ---------- */
+let adminCache={cal:null,val:false};
+export async function syncCatAdminUI(){
+  if(adminCache.cal!==state.curCal){
+    const cc=state.calendars.find(c=>c.id===state.curCal);
+    let admin=!!(cc&&cc.owner_id===state.me);
+    if(!admin&&state.me){
+      const {data}=await sb.from('calendar_members').select('role')
+        .eq('calendar_id',state.curCal).eq('user_id',state.me).maybeSingle();
+      if(data&&data.role==='admin')admin=true;
+    }
+    adminCache={cal:state.curCal,val:admin};
+  }
+  document.getElementById('popEdit')?.classList.toggle('hidden',!adminCache.val);
+  document.getElementById('mPopEdit')?.classList.toggle('hidden',!adminCache.val);
+}
+
 /* ---------- Чипы категорий (общие для десктопа и мобильной версии) ---------- */
 function chipHtml(c){
   return '<button class="chip'+(state.filters.has(c.id)?' active':'')+
@@ -17,6 +34,7 @@ export function renderChips(){
   if(pop){pop.innerHTML=chips+plus;bindChips(pop,togglePopCatAdd);}
   const m=document.getElementById('mChips');
   if(m){m.innerHTML=chips+plus;bindChips(m,toggleMPopCatAdd);}
+  syncCatAdminUI();
 }
 function bindChips(root,plusAction){
   root.querySelectorAll('.chip').forEach(ch=>{
@@ -130,7 +148,7 @@ export async function saveCatEdits(){
   closeModal('catEditModal');
 }
 
-/* ---------- Новая категория из формы события (без изменений) ---------- */
+/* ---------- Новая категория из формы события ---------- */
 export function openNewCat(){
   document.getElementById('ncName').value='';
   showMsg('ncMsg','');

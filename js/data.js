@@ -1,7 +1,7 @@
 import { sb, MONTHS } from './config.js?v=8';
 import { state } from './state.js?v=8';
 import { key, sortByTime, showMsg } from './utils.js?v=8';
-import { renderChips, updateFunDot } from './categories.js?v=8';
+import { renderChips, updateFunDot } from './categories.js?v=9';
 
 export function visibleEvents(k){
   const arr=state.monthCache[k]||[];

@@ -3,7 +3,7 @@ import { state } from './state.js?v=8';
 import { showMsg, fmtTime, sortByTime, lockSVG, pencilSVG, trashSVG, closeModal } from './utils.js?v=8';
 import { loadMonth, visibleEvents, catColor } from './data.js?v=8';
 import { render } from './calendar.js?v=8';
-import { openNewCat } from './categories.js?v=8';
+import { openNewCat } from './categories.js?v=9';
 
 export function openDay(k){
   state.dayKey=k;
