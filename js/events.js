@@ -3,6 +3,7 @@ import { state } from './state.js?v=8';
 import { showMsg, fmtTime, sortByTime, lockSVG, pencilSVG, trashSVG, closeModal } from './utils.js?v=8';
 import { loadMonth, visibleEvents, catColor } from './data.js?v=8';
 import { render } from './calendar.js?v=8';
+import { openNewCat } from './categories.js?v=8';
 
 export function openDay(k){
   state.dayKey=k;
@@ -102,3 +103,4 @@ export async function deleteEvent(id){
 document.getElementById('btnDayPlus').addEventListener('click',()=>openForm(state.dayKey,null));
 document.getElementById('btnEvSave').addEventListener('click',saveEvent);
 document.getElementById('btnEvCancel').addEventListener('click',()=>closeModal('evModal'));
+document.getElementById('btnNewCatFromForm').addEventListener('click',openNewCat);
