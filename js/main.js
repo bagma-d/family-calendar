@@ -9,7 +9,7 @@ import { createCalendar } from './data.js?v=8';
 import { openMembers } from './members.js?v=8';
 import { openGift, openAdmin, openHelp, closeHelp } from './panels.js?v=8';
 import { doLogin, doRegister, doLogout } from './auth.js?v=8';
-import './mobile.js?v=10';
+import './mobile.js?v=11';
 
 // Шапка
 document.getElementById('prevM').onclick=async()=>{
