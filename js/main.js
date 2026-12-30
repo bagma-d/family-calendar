@@ -4,7 +4,7 @@ import { closeModal } from './utils.js?v=8';
 import { loadMonth } from './data.js?v=8';
 import { render } from './calendar.js?v=8';
 import { closeFilterPop, saveNewCatFromForm } from './categories.js?v=9';
-import { closeMenu, openMenu } from './menu.js?v=9';
+import { closeMenu, openMenu } from './menu.js?v=10';
 import { createCalendar } from './data.js?v=8';
 import { openMembers } from './members.js?v=8';
 import { openGift, openAdmin, openHelp, closeHelp } from './panels.js?v=8';
@@ -59,11 +59,18 @@ document.addEventListener('keydown',e=>{
 });
 
 // Старт
+const OWNER_EMAIL='bagmadmitry@yandex.ru'; // ← впиши почту владельца сервиса
+
 const loader=document.getElementById('loader');
 const showLogin=()=>{document.getElementById('login').style.display='flex';};
 const hideLoader=()=>loader.remove();
+const updateAdminBtn=ok=>{
+  document.getElementById('btnAdmin')?.classList.toggle('hidden',!ok);
+  document.getElementById('mBtnAdmin')?.classList.toggle('hidden',!ok);
+};
 
 sb.auth.getSession().then(({data})=>{
+  updateAdminBtn(!!data.session&&data.session.user.email===OWNER_EMAIL);
   if(data.session){
     import('./auth.js?v=8')
       .then(m=>Promise.resolve(m.enterApp()))
@@ -74,11 +81,9 @@ sb.auth.getSession().then(({data})=>{
     hideLoader();
   }
 })
-.catch(()=>{
-  showLogin();
-  hideLoader();
-});
+.catch(()=>{showLogin();hideLoader();});
 
-sb.auth.onAuthStateChange(event=>{
+sb.auth.onAuthStateChange((event,session)=>{
+  updateAdminBtn(!!session&&session.user.email===OWNER_EMAIL);
   if(event==='SIGNED_OUT')showLogin();
 });
